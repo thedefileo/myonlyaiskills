@@ -2,12 +2,12 @@
    then filled with the same number of beads. Units: ground is y = 0. */
 const Worlds=(()=>{
 const W=[];let cur;
-const add=(c,part,min,max,f)=>cur.solids.push({c,part,min,max,f,thin:Math.min(max[0]-min[0],max[1]-min[1],max[2]-min[2])<2});
+const add=(c,part,min,max,f)=>cur.solids.push({c,part,min,max,f});
 const B=(x,y,z,w,h,d,c,p)=>add(c,p,[x-w/2,y,z-d/2],[x+w/2,y+h,z+d/2],(a,b,e)=>Math.abs(a-x)<=w/2&&b>=y&&b<=y+h&&Math.abs(e-z)<=d/2);
 const C=(x,y,z,r,h,c,p,r2=r)=>{const m=Math.max(r,r2);add(c,p,[x-m,y,z-m],[x+m,y+h,z+m],(a,b,e)=>{if(b<y||b>y+h)return false;const q=r+(r2-r)*(b-y)/h;return(a-x)**2+(e-z)**2<=q*q})};
 const S=(x,y,z,r,c,p,sy=1,sz=1)=>add(c,p,[x-r,y-r*sy,z-r*sz],[x+r,y+r*sy,z+r*sz],(a,b,e)=>((a-x)/r)**2+((b-y)/(r*sy))**2+((e-z)/(r*sz))**2<=1);
 /* round bar between two points */
-const K=(ax,ay,az,bx,by,bz,r,c,p)=>{r=Math.max(r,.24);const dx=bx-ax,dy=by-ay,dz=bz-az,L=dx*dx+dy*dy+dz*dz||1;add(c,p,[Math.min(ax,bx)-r,Math.min(ay,by)-r,Math.min(az,bz)-r],[Math.max(ax,bx)+r,Math.max(ay,by)+r,Math.max(az,bz)+r],(a,b,e)=>{const t=Math.max(0,Math.min(1,((a-ax)*dx+(b-ay)*dy+(e-az)*dz)/L));return(a-ax-dx*t)**2+(b-ay-dy*t)**2+(e-az-dz*t)**2<=r*r})};
+const K=(ax,ay,az,bx,by,bz,r,c,p)=>{r=Math.max(r,.27);const dx=bx-ax,dy=by-ay,dz=bz-az,L=dx*dx+dy*dy+dz*dz||1;add(c,p,[Math.min(ax,bx)-r,Math.min(ay,by)-r,Math.min(az,bz)-r],[Math.max(ax,bx)+r,Math.max(ay,by)+r,Math.max(az,bz)+r],(a,b,e)=>{const t=Math.max(0,Math.min(1,((a-ax)*dx+(b-ay)*dy+(e-az)*dz)/L));return(a-ax-dx*t)**2+(b-ay-dy*t)**2+(e-az-dz*t)**2<=r*r})};
 /* disc across the x axis, and a striped balloon */
 const Dx=(x,y,z,r,d,c,p)=>add(c,p,[x-d/2,y-r,z-r],[x+d/2,y+r,z+r],(a,b,e)=>(b-y)**2+(e-z)**2<=r*r&&Math.abs(a-x)<=d/2);
 const Gore=(y,r,i,n,c,p)=>add(c,p,[-r,y-r*1.1,-r],[r,y+r*1.1,r],(a,b,e)=>a*a+((b-y)/1.1)**2+e*e<=r*r&&Math.floor((Math.atan2(e,a)/6.2832+1)*n+.25)%n===i);
@@ -21,18 +21,12 @@ const note=(x,y,z,c,p)=>{S(x,y,z,.7,c,p,.8);B(x+.6,y,z,.35,2.6,.35,c,p);B(x+1.1,
 const world=(key,sky,parts,f)=>{cur={key,sky,parts:[null,...parts],solids:[]};f();W.push(cur)};
 const spin=(axis,at,v)=>({t:'spin',axis,at,v}),bob=(h,v,o=0)=>({t:'bob',h,v,o}),rise=(h,v)=>({t:'rise',h,v}),orbit=(r,v,y=0)=>({t:'orbit',v,y,r});
 
-world('make-a-film','#ff8f7a',[spin('z',[-1.9,10.6,0],.9),spin('z',[2.1,10.2,0],.9),bob(.3,2)],()=>{land(8.4,'#ffe3c0','#e8694f');
- /* body, side panel, grip and viewfinder */
- B(0,5,0,6.8,3.6,2.8,'#2f3350');B(.4,5.7,1.45,4.2,2.2,.4,'#ff5d5d');Dz(-.9,6.8,1.8,.62,.4,'#fff');Dz(1.5,6.8,1.8,.62,.4,'#fff');B(3.9,6.6,0,1.1,1.1,1.5,'#ffd23f');B(0,4.6,0,3,.5,2,'#4a4f74');
- /* lens, seen from the side, with a sunshade */
- Dx(-3.9,6.8,0,1.05,1.1,'#4a4f74');Dx(-4.8,6.8,0,1.3,.9,'#2f3350');Dx(-5.4,6.8,0,1.55,.5,'#ffd23f');Dx(-5.6,6.8,0,1.1,.35,'#8fe0ff');
- /* two film reels */
- for(const[x,y,q,p]of[[-1.9,10.6,1.95,1],[2.1,10.2,1.6,2]]){Dz(x,y,0,q,.8,'#ffd23f',p);Dz(x,y,0,q+.12,.9,'#2f3350',p,q-.3);for(let i=0;i<3;i++){const a=i*2.0944+.5;Dz(x+Math.cos(a)*q*.5,y+Math.sin(a)*q*.5,0,q*.25,.9,'#fff6dc',p)}}
- K(-1.2,8.4,0,-1.6,9.2,0,.35,'#2f3350');K(1.4,8.4,0,1.8,9.1,0,.35,'#2f3350');
- K(0,4.7,0,-3,.1,2.5,.3,'#b06f3c');K(0,4.7,0,3,.1,2.5,.3,'#b06f3c');K(0,4.7,0,0,.1,-3.3,.3,'#b06f3c');
- man(5.6,2.4,'#3c6cff',3);
- /* clapperboard */
- B(-5.2,0,3.6,3,2.1,.6,'#fff');B(-5.2,.5,3.95,2.2,.3,.3,'#b9b4c4');B(-5.2,1.2,3.95,2.2,.3,.3,'#b9b4c4');for(let i=0;i<5;i++)B(-6.4+i*.6,2.1,3.6,.6,.6,.6,i%2?'#fff':'#2f3350')});
+world('make-a-film','#ff8f7a',[spin('z',[-1.9,10.1,0],1.2),spin('z',[2.3,9.6,0],1.2),bob(.35,2)],()=>{land(8.6,'#ffd9b0','#e8694f');
+ B(0,5,0,7,3.6,3,'#27252b');B(-4.1,5.6,0,1.4,2.3,2.2,'#4a4750');K(-4.8,6.8,0,-6.3,6.8,0,1.25,'#6bd0ff');K(-6.3,6.8,0,-6.6,6.8,0,1.55,'#27252b');B(4,7,0,1.2,1,1.4,'#ffd23f');
+ Dz(-1.9,10.1,0,1.9,1.1,'#ffd23f',1,.5);Dz(-1.9,10.1,0,1.95,.8,'#27252b',1,1.5);B(-1.9,8.6,0,.6,3,1.2,'#27252b',1);
+ Dz(2.3,9.6,0,1.5,1.1,'#ffd23f',2,.45);Dz(2.3,9.6,0,1.55,.8,'#27252b',2,1.15);B(2.3,8.4,0,.5,2.4,1.2,'#27252b',2);
+ K(0,5,0,-3.2,0,2.6,.32,'#8b5a34');K(0,5,0,3.2,0,2.6,.32,'#8b5a34');K(0,5,0,0,0,-3.4,.32,'#8b5a34');
+ man(5.6,2.6,'#3c6cff',3);B(-5.3,0,3.4,2.6,1.8,.5,'#fff');B(-5.3,1.9,3.4,2.6,.6,.5,'#27252b');B(-5.6,1.9,3.4,.6,.6,.55,'#fff')});
 
 world('write-a-song','#c9b6ff',[spin('y',[-1,0,0],1.1),rise(8,1.1),bob(.4,3)],()=>{land(9,'#8f6bff','#6a45de');
  B(0,.1,0,12,1.6,9,'#fff3e0');C(-1,1.8,0,3.9,.45,'#27252b',1);C(-1,2.2,0,1.4,.2,'#ff5d5d',1);C(-1,2.3,0,.3,.6,'#fff',1);B(1.6,2.25,0,1.4,.12,.35,'#8d8794',1);
@@ -142,9 +136,9 @@ world('anything','#ffcf8a',[bob(.7,1),bob(.35,1.4,2)],()=>{land(8,'#8fdc7c','#3f
 function beads(w,n){
   const at=h=>{const M=new Map();for(const s of w.solids){const P=(a,b,c)=>s.f(a*h,b*h,c*h);
       for(let i=Math.ceil(s.min[0]/h);i*h<=s.max[0];i++)for(let j=Math.ceil(s.min[1]/h);j*h<=s.max[1];j++)for(let k=Math.ceil(s.min[2]/h);k*h<=s.max[2];k++)if(P(i,j,k)){
-        const key=(s.part||0)+','+i+','+j+','+k;const edge=s.thin||!(P(i+1,j,k)&&P(i-1,j,k)&&P(i,j+1,k)&&P(i,j-1,k)&&P(i,j,k+1)&&P(i,j,k-1));M.set(key,edge?[i*h,j*h,k*h,s.c,s.part||0]:0)}}
+        const key=(s.part||0)+','+i+','+j+','+k;const edge=!(P(i+1,j,k)&&P(i-1,j,k)&&P(i,j+1,k)&&P(i,j-1,k)&&P(i,j,k+1)&&P(i,j,k-1));M.set(key,edge?[i*h,j*h,k*h,s.c,s.part||0]:0)}}
     return[...M.values()].filter(Boolean)};
-  let lo=.14,hi=.9,best=null,h=.34;for(let q=0;q<11;q++){h=(lo+hi)/2;const b=at(h);if(b.length>n)lo=h;else{hi=h;best=[b,h]}}
+  let lo=.18,hi=1.1,best=null,h=.34;for(let q=0;q<11;q++){h=(lo+hi)/2;const b=at(h);if(b.length>n)lo=h;else{hi=h;best=[b,h]}}
   return{list:best[0],h:best[1]}}
 /* where a moving part is at time t; writes into o = [x,y,z,scale] */
 function move(p,x,y,z,t,o){o[0]=x;o[1]=y;o[2]=z;o[3]=1;if(!p)return;
